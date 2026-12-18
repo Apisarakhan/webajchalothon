@@ -1,15 +1,14 @@
-# Faculty Profile Website — ผศ.ดร.ชโลธร ชูทอง
+# Faculty Profile Website (Vite Version)
 
-เว็บโปรไฟล์อาจารย์สไตล์ทางการสำหรับใช้งานจริง รองรับทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์ พัฒนาด้วย **Vite + React 19 + Tailwind CSS v4**
+Responsive academic profile website built with Vite, React 19, and Tailwind CSS v4.
 
-## จุดเด่น
-- รองรับ **2 ภาษา (TH / EN)** สลับได้ทันทีจากแถบเมนูด้านบน
-- ออกแบบ Responsive ครบทั้ง **มือถือ • แท็บเล็ต • คอมพิวเตอร์**
-- มี **กราฟสถิติผลงานตีพิมพ์แยกตามปี** (คลิกแท่งกราฟเพื่อกรองตามปีได้)
-- ป๊อปอัป **อ้างอิงบทความ (Cite)** รองรับทั้ง **APA / Full Citation** และ **BibTeX** พร้อมลิงก์ DOI
-- รองรับการ **เชื่อมต่อ Google Sheets** ให้อาจารย์แก้ไขและเพิ่มผลงานเองได้โดยไม่ต้องแตะโค้ด (ดูวิธีตั้งค่าใน `GOOGLE_SHEETS_GUIDE.md`)
+## Features
+- Thai / English language switch
+- Publication chart grouped by year with click-to-filter
+- Citation modal supporting APA / Full Citation and BibTeX
+- Optional Google Sheets sync for updating data without editing code
 
-## วิธีรัน
+## Run
 ```bash
 npm install
 npm run dev
