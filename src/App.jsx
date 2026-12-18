@@ -108,12 +108,23 @@ function App() {
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
 
-  // ล้าง hash ตอนเปิด/รีเฟรช เพื่อให้ URL สะอาดและกลับมาหน้าหลักเสมอ
+  // ล้าง hash ตอนเปิด/รีเฟรช เพื่อให้กลับมาหน้าหลักเสมอ และตั้งค่า history state เริ่มต้นสำหรับปุ่ม Back/Forward
   useEffect(() => {
-    if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    window.history.replaceState(
+      { page: 'overview' },
+      '',
+      window.location.pathname + window.location.search
+    );
     window.scrollTo({ top: 0, behavior: 'instant' });
+
+    const handlePopState = (event) => {
+      const target = event.state?.page;
+      setCurrentPage(VALID_PAGES.includes(target) ? target : 'overview');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // ดึงข้อมูลล่าสุดจาก Google Sheets เสมอ และบันทึกลงแคชไว้ใช้รอบถัดไป
@@ -157,7 +168,12 @@ function App() {
 
   const navigateTo = useCallback((pageId) => {
     const next = VALID_PAGES.includes(pageId) ? pageId : 'overview';
-    setCurrentPage(next);
+    setCurrentPage((prev) => {
+      if (prev !== next) {
+        window.history.pushState({ page: next }, '');
+      }
+      return next;
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -320,7 +336,7 @@ function App() {
       {toastMessage && (
         <div
           role="status"
-          className="animate-toast fixed bottom-6 left-1/2 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs sm:text-sm font-medium shadow-lg backdrop-blur-sm"
+          className="animate-toast fixed bottom-6 left-1/2 z-[60] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs sm:text-sm font-medium shadow-lg backdrop-blur-sm"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
