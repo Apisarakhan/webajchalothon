@@ -33,10 +33,7 @@ const VALID_PAGES = [
   'contact',
 ];
 
-function getPageFromHash() {
-  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  return VALID_PAGES.includes(hash) ? hash : 'overview';
-}
+const CACHE_KEY = `faculty_sheet_cache_${GOOGLE_SHEET_ID || 'local'}`;
 
 const DEFAULT_DATA = {
   profile: {
@@ -73,31 +70,80 @@ const DEFAULT_DATA = {
   speaker: speakerData,
 };
 
+function readCachedData() {
+  if (!GOOGLE_SHEET_ID) return null;
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.profile && parsed.siteText) {
+      return parsed;
+    }
+  } catch {
+    // ปล่อยผ่านถ้าอ่าน localStorage ไม่ได้
+  }
+  return null;
+}
+
+function saveCachedData(data) {
+  if (!GOOGLE_SHEET_ID) return;
+  try {
+    window.localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // ปล่อยผ่านถ้าพื้นที่เต็มหรือโหมดไม่ระบุตัวตนบล็อกไว้
+  }
+}
+
 function App() {
+  const initialCache = useMemo(() => readCachedData(), []);
   const [lang, setLang] = useState('th');
-  const [currentPage, setCurrentPage] = useState(getPageFromHash);
-  const [siteData, setSiteData] = useState(DEFAULT_DATA);
+  // รีเฟรชทุกครั้งกลับมาเริ่มที่หน้าหลักเสมอ
+  const [currentPage, setCurrentPage] = useState('overview');
+  const [siteData, setSiteData] = useState(initialCache || DEFAULT_DATA);
+  // ถ้ายังไม่มีแคชและเชื่อม Google Sheets ไว้ ให้รอโหลดข้อมูลจริงแป๊บเดียวเพื่อไม่ให้คำเก่าแว้บขึ้นมา
+  const [isInitialLoading, setIsInitialLoading] = useState(
+    Boolean(GOOGLE_SHEET_ID) && !initialCache
+  );
   const [selectedItem, setSelectedItem] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
 
-  // ดึงข้อมูลล่าสุดจาก Google Sheets (รองรับครบทั้ง 7 แท็บ)
+  // ล้าง hash ตอนเปิด/รีเฟรช เพื่อให้ URL สะอาดและกลับมาหน้าหลักเสมอ
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  // ดึงข้อมูลล่าสุดจาก Google Sheets เสมอ และบันทึกลงแคชไว้ใช้รอบถัดไป
   useEffect(() => {
     if (!GOOGLE_SHEET_ID) return undefined;
 
     let cancelled = false;
+    // กันเหนียวสูงสุด 3 วินาที เผื่อเน็ตช้ามากให้แสดงข้อมูลสำรองได้ทันที
+    const fallbackTimer = setTimeout(() => {
+      if (!cancelled) setIsInitialLoading(false);
+    }, 3000);
+
     fetchFacultyFromGoogleSheets(GOOGLE_SHEET_ID, DEFAULT_DATA)
       .then((liveData) => {
         if (!cancelled && liveData) {
           setSiteData(liveData);
+          saveCachedData(liveData);
         }
       })
       .catch(() => {
-        // ใช้ข้อมูลสำรองในโปรเจกต์อัตโนมัติหากดึงไม่สำเร็จ
+        // ใช้ข้อมูลแคชหรือข้อมูลสำรองโดยไม่กระทบหน้าเว็บ
+      })
+      .finally(() => {
+        clearTimeout(fallbackTimer);
+        if (!cancelled) setIsInitialLoading(false);
       });
 
     return () => {
       cancelled = true;
+      clearTimeout(fallbackTimer);
     };
   }, []);
 
@@ -109,22 +155,9 @@ function App() {
     document.title = `${name} | ${fac} ${uni}`;
   }, [lang, siteData.profile.nameTh, siteData.profile.nameEn, siteData.siteText]);
 
-  useEffect(() => {
-    const handleHashChange = () => {
-      setCurrentPage(getPageFromHash());
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
   const navigateTo = useCallback((pageId) => {
     const next = VALID_PAGES.includes(pageId) ? pageId : 'overview';
     setCurrentPage(next);
-    const targetHash = next === 'overview' ? '#overview' : `#${next}`;
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -155,6 +188,22 @@ function App() {
   }, []);
 
   const goHome = useCallback(() => navigateTo('overview'), [navigateTo]);
+
+  // หน้าโหลดแบบสุภาพสำหรับผู้เข้าชมครั้งแรกที่ยังไม่มีแคช (แสดงเพียง ~0.3 วินาที)
+  if (isInitialLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F5F6F5]">
+        <div className="bg-[#0B4F43] h-8" />
+        <div className="bg-white border-b border-slate-200 h-14" />
+        <div className="flex-1 flex items-center justify-center px-4">
+          <div className="flex items-center gap-3 text-slate-500 text-sm">
+            <span className="w-4 h-4 rounded-full border-2 border-[#0B4F43] border-t-transparent animate-spin" />
+            <span>กำลังโหลดข้อมูล...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F6F5] text-slate-900">
