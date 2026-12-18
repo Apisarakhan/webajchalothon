@@ -13,7 +13,7 @@ export const uiText = {
     hero: {
       university: 'มหาวิทยาลัยเกษตรศาสตร์ วิทยาเขตศรีราชา',
       faculty: 'ภาควิชาวิทยาการคอมพิวเตอร์และสารสนเทศ คณะวิทยาศาสตร์ ศรีราชา',
-      position: 'อาจารย์ประจำ และประธานหลักสูตรวิทยาการคอมพิวเตอร์',
+      position: 'อาจารย์ประจำ',
       bio: 'อาจารย์ประจำภาควิชาวิทยาการคอมพิวเตอร์และสารสนเทศ คณะวิทยาศาสตร์ ศรีราชา มีความสนใจด้านปัญญาประดิษฐ์ (AI), Deep Learning, Computer Vision, NLP และระบบแนะนำข้อมูล (Recommendation Systems)',
       copyEmail: 'คัดลอกอีเมล',
       copied: 'คัดลอกแล้ว',
@@ -104,7 +104,7 @@ export const uiText = {
     hero: {
       university: 'Kasetsart University Sriracha Campus',
       faculty: 'Dept. of Computer Science and Information, Faculty of Science at Sriracha',
-      position: 'Assistant Professor & Chair of Computer Science Program',
+      position: 'Assistant Professor',
       bio: 'Faculty member in the Department of Computer Science and Information. Research interests include Artificial Intelligence, Deep Learning, Computer Vision, Natural Language Processing, and Recommendation Systems.',
       copyEmail: 'Copy Email',
       copied: 'Copied',
@@ -273,16 +273,6 @@ export const educationData = [
 export const experienceData = [
   {
     id: 'exp-1',
-    periodTh: 'ปัจจุบัน',
-    periodEn: 'Present',
-    roleTh: 'ประธานหลักสูตรวิทยาการคอมพิวเตอร์',
-    roleEn: 'Chair of Computer Science Program',
-    placeTh: 'ภาควิชาวิทยาการคอมพิวเตอร์และสารสนเทศ คณะวิทยาศาสตร์ ศรีราชา',
-    placeEn: 'Dept. of Computer Science and Information, Faculty of Science at Sriracha',
-    current: true,
-  },
-  {
-    id: 'exp-2',
     periodTh: '2552 – ปัจจุบัน',
     periodEn: '2009 – Present',
     roleTh: 'อาจารย์ประจำ',

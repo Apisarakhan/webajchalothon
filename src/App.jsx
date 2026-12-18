@@ -33,7 +33,7 @@ const VALID_PAGES = [
   'contact',
 ];
 
-const CACHE_KEY = `faculty_sheet_cache_${GOOGLE_SHEET_ID || 'local'}`;
+const CACHE_KEY = `faculty_sheet_cache_v2_${GOOGLE_SHEET_ID || 'local'}`;
 
 const DEFAULT_DATA = {
   profile: {
